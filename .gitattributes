@@ -1,0 +1,21 @@
+# 行尾策略：仓库内一律 LF，检出到各端时由 Git 转换
+* text=auto eol=lf
+
+# Windows 脚本保持 CRLF（右键/计划任务/PS 直接双击执行更稳）
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# 二进制资产不做行尾与文本合并处理
+*.pptx binary
+*.xlsx binary
+*.xls binary
+*.pdf binary
+*.zip binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.gz binary
+*.so binary
+*.pyd binary

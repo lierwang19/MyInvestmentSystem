@@ -1,0 +1,6 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "database": "data/tdx_local/validation/market.db",
+  "receipt": "data/tdx_local/reports/current-financial.json"
+}

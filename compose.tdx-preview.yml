@@ -1,0 +1,28 @@
+name: myinvestmentsystem-tdx-preview
+services:
+  local-data-preview:
+    image: myinvestmentsystem-workstation-backend:20261022
+    user: "1000:1000"
+    working_dir: /app
+    network_mode: none
+    read_only: true
+    tmpfs:
+      - /tmp:rw,nosuid,nodev,size=128m
+    volumes:
+      - ./scripts:/app/scripts:ro
+      - ./web/backend/local_data_preview.py:/app/web/backend/local_data_preview.py:ro
+      - ./web/backend/services/local_market.py:/app/web/backend/services/local_market.py:ro
+      - ./web/frontend/dist-tdx-preview:/app/web/frontend/dist-tdx-preview:ro
+      - ./data/tdx_local:/app/data/tdx_local:ro
+      - ./data/tdx_observation/observation.sqlite:/app/data/tdx_observation/observation.sqlite:ro
+      - ./data/tdx_observation/runs:/app/data/tdx_observation/runs:ro
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      PYTHONPATH: /app
+    command: ["uvicorn", "web.backend.local_data_preview:app", "--host", "127.0.0.1", "--port", "18089", "--no-access-log"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:18089/preview/health', timeout=3)"]
+      interval: 2s
+      timeout: 4s
+      retries: 10
+    restart: "no"
