@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "host_project_root": "/opt/myinvestmentsystem",
+  "primary": "official",
+  "backup": "validated_windows",
+  "chart_price_basis": "qfq_affine",
+  "valuation_source": "legacy",
+  "official_database": "data/tdx_local/validation/market.db",
+  "history_database": "data/tdx_local/history/history.sqlite",
+  "observation_root": "data/tdx_observation",
+  "calendar": "config/tdx_trading_calendar.json",
+  "canonical_database": "data/market.db",
+  "canonical_valuation": true
+}

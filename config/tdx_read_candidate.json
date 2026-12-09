@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "production_writes": false,
+  "chart_price_basis": "qfq_affine",
+  "routes": {
+    "kline": "legacy",
+    "valuation": "legacy",
+    "latest_prices": "legacy",
+    "reference_metrics": "legacy"
+  }
+}

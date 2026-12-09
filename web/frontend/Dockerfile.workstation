@@ -1,0 +1,22 @@
+# Build stage: always build frontend assets from source to avoid shipping stale host dist/
+FROM node:20-alpine AS build-stage
+
+ARG HTTP_PROXY=""
+ARG HTTPS_PROXY=""
+ENV http_proxy=${HTTP_PROXY} https_proxy=${HTTPS_PROXY}
+
+WORKDIR /app
+COPY web/frontend/package*.json ./
+RUN npm ci
+COPY web/frontend/ .
+RUN npm run build
+
+# Production stage
+FROM nginx:stable-alpine
+ARG GIT_REVISION=unknown
+LABEL org.opencontainers.image.revision=$GIT_REVISION
+COPY --from=build-stage /app/dist/ /usr/share/nginx/html/
+COPY web/frontend/nginx.workstation.conf /etc/nginx/conf.d/default.conf
+RUN chmod -R a+rX /usr/share/nginx/html /etc/nginx/conf.d/default.conf
+EXPOSE 8080
+CMD ["nginx", "-g", "daemon off;"]

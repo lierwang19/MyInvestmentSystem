@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "timezone": "Asia/Shanghai",
+  "primary_channel": "official",
+  "desktop_role": "independent_observation",
+  "automatic_source_switch": false,
+  "production_writes": false,
+  "start_date": "2026-10-27",
+  "first_review_date": "2026-11-27",
+  "second_review_date": "2026-12-27",
+  "root": "data/tdx_observation",
+  "official_root": "data/tdx_local",
+  "calendar": "config/tdx_trading_calendar.json",
+  "official_time": "16:30",
+  "desktop_time": "17:00",
+  "financial_since": "20241231",
+  "notifications": {
+    "enabled": true,
+    "destination": "home",
+    "allow_group": true,
+    "bot_username": "your_telegram_bot",
+    "progress_interval_seconds": 300
+  }
+}

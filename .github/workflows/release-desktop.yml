@@ -1,0 +1,147 @@
+name: Build Desktop Installers (Windows & macOS)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build frontend dist
+        working-directory: web/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r web/backend/requirements.txt
+          pip install ./pytdx3
+          pip install -r desktop/requirements-desktop.txt
+
+      - name: Package with PyInstaller
+        run: pyinstaller --noconfirm desktop/InvestPro.spec
+
+      - name: Smoke test Windows bundle
+        run: python scripts/tools/smoke_desktop_bundle.py --exe dist/InvestPro/InvestPro.exe
+
+      - name: Build Windows Installer (Inno Setup)
+        run: iscc desktop/installer.iss
+
+      - name: Upload Windows Installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InvestPro-Setup-Windows-x64
+          path: dist/installer/InvestPro-Setup-Windows-x64.exe
+
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository with submodules
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build frontend dist
+        working-directory: web/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r web/backend/requirements.txt
+          pip install ./pytdx3
+          pip install -r desktop/requirements-desktop.txt
+
+      - name: Generate macOS .icns icon
+        run: |
+          mkdir -p desktop/InvestPro.iconset
+          for sz in 16 32 128 256 512; do
+            sips -z $sz $sz desktop/icon.png --out desktop/InvestPro.iconset/icon_${sz}x${sz}.png
+            sz2=$((sz * 2))
+            sips -z $sz2 $sz2 desktop/icon.png --out desktop/InvestPro.iconset/icon_${sz}x${sz}@2x.png
+          done
+          iconutil -c icns desktop/InvestPro.iconset -o desktop/icon.icns
+          rm -rf desktop/InvestPro.iconset
+
+      - name: Package with PyInstaller
+        run: pyinstaller --noconfirm desktop/InvestPro.spec
+
+      - name: Smoke test macOS bundle
+        run: python scripts/tools/smoke_desktop_bundle.py --exe dist/InvestPro.app/Contents/MacOS/InvestPro
+
+      - name: Verify macOS architecture & create DMG
+        run: |
+          arch="$(uname -m)"
+          if [ "$arch" != "arm64" ]; then
+            echo "Expected arm64 runner to match InvestPro-macOS-arm64.dmg, got: $arch" >&2
+            exit 1
+          fi
+          mkdir -p dist/dmg_stage dist/installer
+          ditto dist/InvestPro.app dist/dmg_stage/InvestPro.app
+          ln -s /Applications dist/dmg_stage/Applications
+          hdiutil create -volname "InvestPro" -srcfolder dist/dmg_stage -ov -format UDZO dist/installer/InvestPro-macOS-arm64.dmg
+
+      - name: Upload macOS DMG artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: InvestPro-macOS-arm64
+          path: dist/installer/InvestPro-macOS-arm64.dmg
+
+  release:
+    needs: [build-windows, build-macos]
+    if: always() && startsWith(github.ref, 'refs/tags/v') && (needs.build-windows.result == 'success' || needs.build-macos.result == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release notes
+        uses: actions/checkout@v4
+        with:
+          sparse-checkout: docs/RELEASE_NOTES.md
+          sparse-checkout-cone-mode: false
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: docs/RELEASE_NOTES.md
+          append_body: false
+          files: |
+            artifacts/**/*
