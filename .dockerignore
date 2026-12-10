@@ -1,0 +1,47 @@
+__pycache__
+/output/
+web/frontend/dist-tdx-preview/
+*.pyc
+*.pyo
+*.pyd
+.Python
+env/
+venv/
+.venv/
+.git/
+.gitignore
+.vscode/
+.idea/
+data/
+logs/
+*.log
+*.db
+*.db-journal
+market_enriched.csv
+# stock_industry_base.csv 保留打进镜像作为兜底基准，避免宿主机未挂载时行业全变 Unknown
+node_modules/
+dist/
+coverage/
+.DS_Store
+Thumbs.db
+cache/
+*.epub
+*.xlsx
+web/frontend/node_modules/
+**/node_modules/
+.env
+.env.example
+
+.test-env/
+.pytest_cache/
+.gstack/
+test-results/
+
+# Workstation release uses the locally verified, platform-independent Vite bundle.
+!web/frontend/dist/
+!web/frontend/dist/**
+
+# Legacy unreviewed transfer experiments are not production entrypoints.
+scripts/etl/tdx_sync/export_tdx_day.py
+scripts/etl/tdx_sync/import_tdx_sync.py
+scripts/etl/tdx_sync/sync_tdx_daily.ps1
